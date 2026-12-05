@@ -115,8 +115,8 @@ Không viết `http://`, `https://`, host hoặc port trong feature service.
 
 `src/api/upload.ts` dùng `VITE_APP_UPLOAD_URL` (URL đầy đủ, chốt lúc build):
 
-- Development: `https://upload-dev.anhnd.me/upload`.
-- Production: `https://upload.anhnd.me/upload`.
+- Development: `https://apiuat.ndax.dev/upload`.
+- Production: `https://api.ndax.dev/upload`.
 
 POST multipart field `file` với query `storage=oci`. Service dùng URL tuyệt đối từ env qua `requestClient`, tái sử dụng Bearer token/refresh vì cùng server auth; không chuyển byte ảnh qua backend nghiệp vụ, không fallback nếu thiếu cấu hình. Request override header JSON mặc định bằng `Content-Type: null` để browser sinh multipart boundary.
 

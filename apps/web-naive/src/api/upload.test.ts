@@ -16,7 +16,7 @@ const file = new File(['image'], 'avatar.png', { type: 'image/png' });
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv('VITE_APP_UPLOAD_URL', 'https://upload-dev.anhnd.me/upload');
+  vi.stubEnv('VITE_APP_UPLOAD_URL', 'https://apiuat.ndax.dev/upload');
   post.mockResolvedValue({ success: true, data: { url: imageUrl } });
 });
 
@@ -26,7 +26,7 @@ describe('uploadProfileAvatarApi', () => {
   it('sends the file directly to the upload service with OCI storage', async () => {
     await expect(uploadProfileAvatarApi(file)).resolves.toBe(imageUrl);
     const [url, body, config] = post.mock.calls[0]!;
-    expect(url).toBe('https://upload-dev.anhnd.me/upload?storage=oci');
+    expect(url).toBe('https://apiuat.ndax.dev/upload?storage=oci');
     expect(body).toBeInstanceOf(FormData);
     expect(body.get('file')).toBe(file);
     expect(config).toEqual({
@@ -37,9 +37,9 @@ describe('uploadProfileAvatarApi', () => {
   });
 
   it('uses the configured production endpoint rather than the API base URL', async () => {
-    vi.stubEnv('VITE_APP_UPLOAD_URL', 'https://upload.anhnd.me/upload');
+    vi.stubEnv('VITE_APP_UPLOAD_URL', 'https://api.ndax.dev/upload');
     await uploadProfileAvatarApi(file);
-    expect(post.mock.calls[0]?.[0]).toBe('https://upload.anhnd.me/upload?storage=oci');
+    expect(post.mock.calls[0]?.[0]).toBe('https://api.ndax.dev/upload?storage=oci');
   });
 
   it.each(['', '/api/media/upload', 'http://upload.example.com/upload', 'https://user:password@upload.example.com/upload'])(
