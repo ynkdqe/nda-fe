@@ -51,16 +51,16 @@ pipeline {
             env.DOCKERFILE = 'scripts/deploy/Dockerfile.Development'
             env.IMAGE_TAG = "dev-${env.BUILD_NUMBER}"
             env.LATEST_TAG = 'dev-latest'
-            env.INGRESS_HOST = 'adminuat.ndax.dev'
-            env.TLS_SECRET_NAME = 'adminuat-ndax-dev-tls'
+            env.INGRESS_HOST = 'admin-dev.anhnd.me'
+            env.TLS_SECRET_NAME = 'admin-dev-anhnd-me-tls'
           } else if (branch == 'main') {
             env.APP_ENV = 'production'
             env.KUBE_NAMESPACE = 'nda-fe-prod'
             env.DOCKERFILE = 'scripts/deploy/Dockerfile.Production'
             env.IMAGE_TAG = "prod-${env.BUILD_NUMBER}"
             env.LATEST_TAG = 'prod-latest'
-            env.INGRESS_HOST = 'admin.ndax.dev'
-            env.TLS_SECRET_NAME = 'admin-ndax-dev-tls'
+            env.INGRESS_HOST = 'admin.anhnd.me'
+            env.TLS_SECRET_NAME = 'admin-anhnd-me-tls'
           } else {
             error("Unsupported branch '${branch}'. Only 'dev' and 'main' are allowed.")
           }

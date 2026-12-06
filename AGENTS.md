@@ -108,7 +108,7 @@ Không dùng `baseRequestClient` cho CRUD nghiệp vụ mới nếu không có l
 ### Upload avatar qua service riêng
 
 - `/profile` dùng `src/api/upload.ts` (`uploadProfileAvatarApi`), không gửi file tới backend nghiệp vụ.
-- `VITE_APP_UPLOAD_URL` là URL endpoint đầy đủ: dev `https://apiuat.ndax.dev/upload`, production `https://api.ndax.dev/upload`. Biến được chốt lúc build; restart Vite sau khi đổi env dev.
+- `VITE_APP_UPLOAD_URL` là URL endpoint đầy đủ: dev `https://upload-dev.anhnd.me/upload`, production `https://upload.anhnd.me/upload`. Biến được chốt lúc build; restart Vite sau khi đổi env dev.
 - POST multipart field `file`, query `storage=oci`; model response nằm tại `src/models/media/upload.ts`, URL ảnh là `data.url` trong `MResult`.
 - Service truyền URL tuyệt đối từ cấu hình vào `requestClient` để dùng chung Bearer token/refresh/error interceptor (hai service dùng chung auth). Không hardcode token/domain trong component, không fallback về API nghiệp vụ khi cấu hình thiếu.
 - Gỡ header JSON mặc định bằng `Content-Type: null` cho request FormData để browser sinh multipart boundary.
