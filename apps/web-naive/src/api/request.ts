@@ -3,7 +3,6 @@
  */
 import type { RequestClientOptions } from '@vben/request';
 
-import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import {
   authenticateResponseInterceptor,
@@ -17,6 +16,7 @@ import { message } from '#/adapter/naive';
 import { isSsoAuthMode, refreshSsoToken } from '#/auth/sso';
 import type { MResult } from '#/models/common';
 import { useAuthStore } from '#/store';
+import { resolveApiUrl } from '#/utils/api-url';
 
 import { refreshTokenApi } from './core';
 import {
@@ -26,7 +26,7 @@ import {
   setStoredAuthTokenInfo,
 } from './core/token';
 
-const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+const apiURL = resolveApiUrl();
 
 let refreshTokenPromise: null | Promise<string> = null;
 

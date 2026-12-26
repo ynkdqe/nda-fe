@@ -51,20 +51,22 @@ pipeline {
             env.DOCKERFILE = 'scripts/deploy/Dockerfile.Development'
             env.IMAGE_TAG = "dev-${env.BUILD_NUMBER}"
             env.LATEST_TAG = 'dev-latest'
-            env.INGRESS_HOST = 'admin-dev.anhnd.me'
-            env.TLS_SECRET_NAME = 'admin-dev-anhnd-me-tls'
+            env.INGRESS_HOST = 'admin-dev.gggnda.tech'
+            env.ALT_INGRESS_HOST = 'admin-dev.anhnd.me'
           } else if (branch == 'main') {
             env.APP_ENV = 'production'
             env.KUBE_NAMESPACE = 'nda-fe-prod'
             env.DOCKERFILE = 'scripts/deploy/Dockerfile.Production'
             env.IMAGE_TAG = "prod-${env.BUILD_NUMBER}"
             env.LATEST_TAG = 'prod-latest'
-            env.INGRESS_HOST = 'admin.anhnd.me'
-            env.TLS_SECRET_NAME = 'admin-anhnd-me-tls'
+            env.INGRESS_HOST = 'admin.gggnda.tech'
+            env.ALT_INGRESS_HOST = 'admin.anhnd.me'
           } else {
             error("Unsupported branch '${branch}'. Only 'dev' and 'main' are allowed.")
           }
 
+          env.TLS_SECRET_NAME = env.INGRESS_HOST.replaceAll(/\./, '-') + '-tls'
+          env.ALT_TLS_SECRET_NAME = env.ALT_INGRESS_HOST.replaceAll(/\./, '-') + '-tls'
           env.GIT_COMMIT_SHORT = sh(
             script: 'git rev-parse --short HEAD',
             returnStdout: true
@@ -80,6 +82,7 @@ pipeline {
           echo "Dockerfile: ${env.DOCKERFILE}"
           echo "Ingress host: ${env.INGRESS_HOST}"
           echo "TLS secret: ${env.TLS_SECRET_NAME}"
+          echo "Additional host: ${env.ALT_INGRESS_HOST} (TLS: ${env.ALT_TLS_SECRET_NAME})"
           env.BUILDX_CACHE_REF = "${env.REGISTRY_IMAGE}:${env.LATEST_TAG}-buildcache"
 
           echo "Image tag: ${env.REGISTRY_IMAGE}:${env.IMAGE_TAG}"
@@ -136,6 +139,12 @@ pipeline {
         }
       }
       steps {
+        // Chỉ triển khai FE khi endpoint công khai của BE đã trả về đúng issuer.
+        sh '''
+          set -eu
+          issuer=$(sed -n 's/^VITE_SSO_AUTHORITY=//p' "apps/web-naive/.env.$APP_ENV")
+          docker run --rm -i node:22-slim node --input-type=module - "$issuer" < scripts/deploy/check-sso.mjs
+        '''
         withCredentials([sshUserPrivateKey(
           credentialsId: 'ampere-mrdua9x',
           keyFileVariable: 'K3S_SSH_KEY',
@@ -152,7 +161,9 @@ pipeline {
                KUBE_SERVICE_PORT='$KUBE_SERVICE_PORT' \
                KUBE_IMAGE_PULL_SECRET='$KUBE_IMAGE_PULL_SECRET' \
                INGRESS_HOST='$INGRESS_HOST' \
+               ALT_INGRESS_HOST='$ALT_INGRESS_HOST' \
                TLS_SECRET_NAME='$TLS_SECRET_NAME' \
+               ALT_TLS_SECRET_NAME='$ALT_TLS_SECRET_NAME' \
                CERT_MANAGER_CLUSTER_ISSUER='$CERT_MANAGER_CLUSTER_ISSUER' \
                REGISTRY_URL_NORMALIZED='$REGISTRY_URL_NORMALIZED' \
                REGISTRY_USER='$REGISTRY_USER' \
@@ -255,8 +266,21 @@ spec:
     - hosts:
         - ${INGRESS_HOST}
       secretName: ${TLS_SECRET_NAME}
+    - hosts:
+        - ${ALT_INGRESS_HOST}
+      secretName: ${ALT_TLS_SECRET_NAME}
   rules:
     - host: ${INGRESS_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ${KUBE_APP_NAME}
+                port:
+                  number: ${KUBE_SERVICE_PORT}
+    - host: ${ALT_INGRESS_HOST}
       http:
         paths:
           - path: /

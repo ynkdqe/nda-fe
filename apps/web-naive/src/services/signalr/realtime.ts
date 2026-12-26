@@ -1,6 +1,5 @@
 import type { HubConnection } from '@microsoft/signalr';
 
-import { useAppConfig } from '@vben/hooks';
 import { useAccessStore } from '@vben/stores';
 
 import {
@@ -9,6 +8,8 @@ import {
   HubConnectionState,
   LogLevel,
 } from '@microsoft/signalr';
+
+import { resolveApiUrl } from '#/utils/api-url';
 
 const CLIENT_EVENT_NAME = 'HubMessage';
 const HUB_PATH = '/hub/app';
@@ -49,8 +50,7 @@ let shouldRun = false;
 let startPromise: null | Promise<void> = null;
 
 function resolveHubUrl() {
-  const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
-  const normalizedApiUrl = apiURL.replace(/\/+$/, '');
+  const normalizedApiUrl = resolveApiUrl().replace(/\/+$/, '');
 
   if (!normalizedApiUrl || normalizedApiUrl.startsWith('/')) {
     return HUB_PATH;
