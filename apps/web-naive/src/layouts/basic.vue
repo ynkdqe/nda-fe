@@ -462,7 +462,10 @@ watch(
 </script>
 
 <template>
-  <BasicLayout @clear-preferences-and-logout="handleLogout">
+  <BasicLayout
+    :logo-sizes="{ expanded: 48, collapsed: 32, mobile: 36 }"
+    @clear-preferences-and-logout="handleLogout"
+  >
     <template #user-dropdown>
       <UserDropdown
         :avatar
