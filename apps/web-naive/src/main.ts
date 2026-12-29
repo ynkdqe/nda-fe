@@ -1,4 +1,8 @@
-import { initPreferences } from '@vben/preferences';
+import {
+  initPreferences,
+  preferences,
+  updatePreferences,
+} from '@vben/preferences';
 import { unmountGlobalLoading } from '@vben/utils';
 
 import { DEFAULT_APP_LOGO, overridesPreferences } from './preferences';
@@ -20,6 +24,12 @@ async function initApplication() {
     overrides: overridesPreferences,
   });
 
+  // Vben ưu tiên logo đã lưu trong trình duyệt khi khởi tạo.
+  if (preferences.logo.source?.endsWith('/logov2-1784883753019.png')) {
+    updatePreferences({
+      logo: { source: DEFAULT_APP_LOGO, sourceDark: DEFAULT_APP_LOGO },
+    });
+  }
   setFavicon(DEFAULT_APP_LOGO);
 
   // 启动应用并挂载
