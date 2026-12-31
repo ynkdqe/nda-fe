@@ -1,8 +1,7 @@
 import { defineOverridesPreferences } from '@vben/preferences';
 
 export const DEFAULT_APP_TITLE = import.meta.env.VITE_APP_TITLE || 'Vben Admin';
-export const DEFAULT_APP_LOGO =
-  'https://pub-5511bd902dc44166b5f2d17458481c71.r2.dev/logo/logo.svg';
+export const DEFAULT_APP_LOGO = import.meta.env.VITE_APP_LOGO;
 
 /**
  * @description 项目配置文件

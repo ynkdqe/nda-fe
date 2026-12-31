@@ -1,0 +1,116 @@
+<style data-app-loading="inject-css">
+  .nda-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #916921;
+    background: #fcfbf8;
+    transition: opacity 320ms ease-out;
+  }
+
+  .dark .nda-loading {
+    color: #e3c88d;
+    background: #101114;
+  }
+
+  .nda-loading.hidden {
+    display: flex;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .nda-loading img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    animation: nda-pulse 1.8s ease-in-out infinite;
+  }
+
+  .nda-loading strong {
+    padding-left: 0.18em;
+    margin-top: 16px;
+    font:
+      600 28px/1.2 system-ui,
+      sans-serif;
+    letter-spacing: 0.18em;
+  }
+
+  .nda-loading span {
+    display: flex;
+    gap: 7px;
+    margin-top: 22px;
+  }
+
+  .nda-loading i {
+    width: 6px;
+    height: 6px;
+    background: currentcolor;
+    border-radius: 50%;
+    animation: nda-dot 1.2s ease-in-out infinite;
+  }
+
+  .nda-loading i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+
+  .nda-loading i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+
+  @keyframes nda-pulse {
+    0%,
+    100% {
+      transform: scale(0.95);
+    }
+
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes nda-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+
+    30% {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nda-loading img,
+    .nda-loading i {
+      animation: none;
+    }
+
+    /* Vben removes the loader on transitionend. */
+    .nda-loading {
+      transition-duration: 1ms;
+    }
+  }
+</style>
+<div
+  id="__app-loading__"
+  class="nda-loading"
+  role="status"
+  aria-label="Đang tải %VITE_APP_TITLE%"
+>
+  <img
+    src="%VITE_APP_LOGO%"
+    width="80"
+    height="80"
+    alt=""
+    fetchpriority="high"
+  />
+  <strong>%VITE_APP_TITLE%</strong>
+  <span aria-hidden="true"><i></i><i></i><i></i></span>
+</div>
