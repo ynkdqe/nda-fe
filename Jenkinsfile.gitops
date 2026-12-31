@@ -1,0 +1,65 @@
+pipeline {
+  agent any
+
+  triggers { githubPush() }
+
+  options {
+    skipDefaultCheckout(true)
+    disableConcurrentBuilds()
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+
+  stages {
+    stage('Checkout main') {
+      steps {
+        script {
+          def source = checkout scm
+          def branch = env.BRANCH_NAME ?: source.GIT_BRANCH
+          if (!(branch in ['main', 'origin/main', 'refs/heads/main', 'refs/remotes/origin/main']) || env.CHANGE_ID || env.TAG_NAME) {
+            error('Only main can release nda-fe')
+          }
+          sh 'test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"'
+          env.IMAGE_TAG = sh(
+            script: 'bash scripts/deploy/gitops.sh tag main "$BUILD_NUMBER"',
+            returnStdout: true
+          ).trim()
+          withCredentials([string(credentialsId: 'nda-infra-contents-write', variable: 'INFRA_TOKEN')]) {
+            env.INFRA_BASE = sh(script: 'bash scripts/deploy/gitops.sh head', returnStdout: true).trim()
+          }
+        }
+      }
+    }
+
+    stage('Build and push ARM64') {
+      steps {
+        withCredentials([
+          string(credentialsId: 'docker-registry-user', variable: 'REGISTRY_USER'),
+          string(credentialsId: 'docker-registry-pass', variable: 'REGISTRY_PASS')
+        ]) {
+          sh 'bash scripts/deploy/gitops.sh build "$IMAGE_TAG"'
+        }
+      }
+    }
+
+    stage('Check SSO') {
+      steps {
+        sh 'bash scripts/deploy/gitops.sh sso'
+      }
+    }
+
+    stage('Update nda-infra') {
+      steps {
+        withCredentials([string(credentialsId: 'nda-infra-contents-write', variable: 'INFRA_TOKEN')]) {
+          sh 'bash scripts/deploy/gitops.sh publish "$IMAGE_TAG" "$INFRA_BASE"'
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "GitOps tag submitted: ${env.IMAGE_TAG}. Check deployment health in Argo CD."
+    }
+  }
+}
