@@ -38,7 +38,15 @@ case "${1:-}" in
   build)
     check_tag "$2"
     builder=nda-fe-builder
-    cache="$image:prod-latest-buildcache"
+    cache_args=()
+    case "${BUILDX_CACHE_MODE:-registry}" in
+      local) ;; # The named docker-container builder keeps its own cache.
+      registry)
+        cache="$image:prod-latest-buildcache"
+        cache_args=(--cache-from "type=registry,ref=$cache" --cache-to "type=registry,ref=$cache,mode=max")
+        ;;
+      *) fail "BUILDX_CACHE_MODE must be local or registry" ;;
+    esac
     printf '%s\n' "${REGISTRY_PASS:?}" | docker login ghcr.io -u "${REGISTRY_USER:?}" --password-stdin
     trap 'docker logout ghcr.io >/dev/null || true' EXIT
     docker buildx inspect "$builder" >/dev/null 2>&1 ||
@@ -46,7 +54,7 @@ case "${1:-}" in
     docker buildx inspect "$builder" --bootstrap
     docker buildx build --builder "$builder" --platform linux/arm64 \
       --build-arg BUILD_MODE=production --progress plain \
-      --cache-from "type=registry,ref=$cache" --cache-to "type=registry,ref=$cache,mode=max" \
+      "${cache_args[@]}" \
       -f scripts/deploy/Dockerfile.Production -t "$image:$2" --push .
     docker buildx imagetools inspect "$image:$2"
     ;;

@@ -46,9 +46,17 @@ EOF
 chmod +x "$tmp/docker"
 export PATH="$tmp:$PATH" REGISTRY_USER=test REGISTRY_PASS=dummy
 [[ $(command -v docker) == "$tmp/docker" ]]
+export BUILDX_CACHE_MODE=local
 bash "$ci" build "$tag"
+if grep -Eq -- '--cache-(to|from)' "$DOCKER_LOG"; then
+  echo 'Local mode should use the persistent builder only' >&2
+  exit 1
+fi
 grep -F -- "--platform linux/arm64" "$DOCKER_LOG" | grep -F -- "-t ghcr.io/ynkdqe/nda-fe-web-naive:$tag --push ."
 grep -F "buildx imagetools inspect ghcr.io/ynkdqe/nda-fe-web-naive:$tag" "$DOCKER_LOG"
+reject env BUILDX_CACHE_MODE=invalid bash "$ci" build "$tag"
+BUILDX_CACHE_MODE=registry bash "$ci" build "$tag"
+grep -F -- "--cache-from type=registry" "$DOCKER_LOG" | grep -F -- "--cache-to type=registry" | grep -F "prod-latest-buildcache,mode=max"
 export BUILD_RC=1
 reject bash "$ci" build "$tag"
 [[ $(tail -1 "$DOCKER_LOG") == "logout ghcr.io" ]]

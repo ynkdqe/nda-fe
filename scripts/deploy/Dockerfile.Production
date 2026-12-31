@@ -1,4 +1,10 @@
 # syntax=docker/dockerfile:1.7
+# Preserve the workspace layout without making UI edits invalidate pnpm install.
+FROM node:22-slim AS manifests
+WORKDIR /src
+RUN --mount=type=bind,target=/src \
+    mkdir /manifests && find . -name package.json -type f -exec cp --parents -t /manifests {} +
+
 FROM node:22-slim AS builder
 
 ARG APP_NAME=web-naive
@@ -15,20 +21,17 @@ WORKDIR /app
 
 RUN corepack enable && pnpm config set store-dir /pnpm/store
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version ./
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm fetch --frozen-lockfile
-
-COPY . .
-
-# Dung --prefer-offline chu khong phai --offline: store nam trong cache mount cua
-# BuildKit, con cache record cua buoc `pnpm fetch` lai nam trong layer image. Hai thu
-# nay bi don doc lap nhau. Khi cache mount bi duoi (gioi han dung luong, prune, hoac
-# build tren agent moi) ma layer fetch van cache-hit thi fetch bi bo qua, store rong,
-# va --offline cam tai ve -> ERR_PNPM_NO_OFFLINE_TARBALL. --prefer-offline van uu tien
-# store khi con, chi tai lai phan thieu.
+COPY --from=manifests /manifests/ ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml .node-version .npmrc ./
+# Root postinstall runs workspace stubs. Include their sources before installation.
+COPY internal/ internal/
+COPY packages/@core/base/shared/ packages/@core/base/shared/
+COPY scripts/turbo-run/ scripts/turbo-run/
+COPY scripts/vsh/ scripts/vsh/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --prefer-offline
+
+COPY . .
 RUN test -f apps/${APP_NAME}/.env.${BUILD_MODE}
 RUN pnpm --filter ${PACKAGE_FILTER} exec vite build --mode ${BUILD_MODE}
 

@@ -32,6 +32,9 @@ pipeline {
     }
 
     stage('Build and push ARM64') {
+      environment {
+        BUILDX_CACHE_MODE = 'local'
+      }
       steps {
         withCredentials([
           string(credentialsId: 'docker-registry-user', variable: 'REGISTRY_USER'),
