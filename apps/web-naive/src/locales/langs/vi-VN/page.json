@@ -818,10 +818,6 @@
     "confirmPasswordPlaceholder": "Vui lòng nhập lại mật khẩu mới",
     "passwordMismatch": "Hai mật khẩu không khớp",
     "passwordChangeSuccess": "Đổi mật khẩu thành công",
-    "accountPassword": "Mật khẩu tài khoản",
-    "passwordStrengthStrong": "Độ mạnh mật khẩu: Mạnh",
-    "securityPhone": "Số điện thoại bảo mật",
-    "boundPhone": "Số điện thoại đã liên kết: {phone}",
     "securityQuestion": "Câu hỏi bảo mật",
     "securityQuestionNotSet": "Chưa thiết lập câu hỏi bảo mật, câu hỏi bảo mật có thể bảo vệ tài khoản của bạn hiệu quả",
     "backupEmail": "Email dự phòng",
@@ -854,6 +850,7 @@
     "phoneNumber": "Số điện thoại",
     "email": "Email",
     "birthday": "Ngày sinh",
+    "birthdayInvalid": "Ngày sinh phải từ năm 1900 đến hôm nay",
     "address": "Địa chỉ",
     "avatar": "Ảnh đại diện",
     "avatarUpload": {

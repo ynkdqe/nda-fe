@@ -13,7 +13,6 @@ import { useVbenDrawer } from '@vben/common-ui';
 import {
   NAlert,
   NButton,
-  NDatePicker,
   NDivider,
   NForm,
   NFormItem,
@@ -24,6 +23,7 @@ import {
 } from 'naive-ui';
 
 import { getWorkShiftListApi } from '#/api';
+import { DatePicker } from '#/components/DatePicker';
 import {
   EmployeeRequestDuration,
   EmployeeRequestEffect,
@@ -512,20 +512,18 @@ const title = computed(() => (model.id ? 'Sửa chính sách' : 'Thêm chính s�
       <NDivider title-placement="left">Hiệu lực của chính sách</NDivider>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <NFormItem label="Hiệu lực từ" path="fromDate">
-          <NDatePicker
+          <DatePicker
             v-model:value="model.fromDate"
             class="w-full"
             clearable
-            format="dd/MM/yyyy"
             placeholder="Không giới hạn"
             type="date"
           /> </NFormItem
         ><NFormItem label="Hiệu lực đến" path="toDate">
-          <NDatePicker
+          <DatePicker
             v-model:value="model.toDate"
             class="w-full"
             clearable
-            format="dd/MM/yyyy"
             placeholder="Không giới hạn"
             type="date"
           />

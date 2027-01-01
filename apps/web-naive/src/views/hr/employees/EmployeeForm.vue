@@ -7,6 +7,7 @@ import type {
   EmployeeExtraPropertyFormItem,
   EmployeeFormData,
 } from '#/models/hr/employee';
+import type { NullableSelectValue } from '#/utils/normalize';
 
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
@@ -16,7 +17,6 @@ import { $t } from '@vben/locales';
 
 import {
   NButton,
-  NDatePicker,
   NForm,
   NFormItem,
   NFormItemGi,
@@ -38,6 +38,7 @@ import {
   getEmployeePositionOptionsApi,
   updateEmployeeApi,
 } from '#/api';
+import { DatePicker } from '#/components/DatePicker';
 import UserSearchSelect from '#/components/UserSearchSelect.vue';
 import { toTimestamp } from '#/utils/date';
 import {
@@ -45,7 +46,6 @@ import {
   normalizeSelectValue,
   normalizeText,
 } from '#/utils/normalize';
-import type { NullableSelectValue } from '#/utils/normalize';
 
 type UserRecord = Record<string, unknown>;
 
@@ -737,10 +737,9 @@ defineExpose({
         </NFormItemGi>
 
         <NFormItemGi label="Ngày sinh" path="birthDate">
-          <NDatePicker
+          <DatePicker
             v-model:value="formData.birthDate"
             clearable
-            format="dd/MM/yyyy"
             placeholder="Chọn ngày sinh"
             style="width: 100%"
             type="date"
@@ -966,10 +965,9 @@ defineExpose({
 
       <NGrid :cols="2" :x-gap="16">
         <NFormItemGi label="Ngày vào làm" path="enrollDate">
-          <NDatePicker
+          <DatePicker
             v-model:value="formData.enrollDate"
             clearable
-            format="dd/MM/yyyy"
             placeholder="Chọn ngày vào làm"
             style="width: 100%"
             type="date"
@@ -977,10 +975,9 @@ defineExpose({
         </NFormItemGi>
 
         <NFormItemGi label="Ngày nghỉ việc" path="resignationDate">
-          <NDatePicker
+          <DatePicker
             v-model:value="formData.resignationDate"
             clearable
-            format="dd/MM/yyyy"
             placeholder="Chọn ngày nghỉ việc"
             style="width: 100%"
             type="date"

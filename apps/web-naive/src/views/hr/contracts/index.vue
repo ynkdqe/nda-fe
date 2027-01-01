@@ -227,7 +227,6 @@ const formOptions: VbenFormProps = {
       component: 'DatePicker',
       componentProps: {
         clearable: true,
-        format: 'dd-MM-yyyy',
         type: 'daterange',
         valueFormat: 'yyyy-MM-dd',
       },

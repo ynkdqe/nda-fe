@@ -44,8 +44,8 @@ const NCheckbox = defineAsyncComponent(() =>
 const NCheckboxGroup = defineAsyncComponent(() =>
   import('naive-ui/es/checkbox').then((res) => res.NCheckboxGroup),
 );
-const NDatePicker = defineAsyncComponent(() =>
-  import('naive-ui/es/date-picker').then((res) => res.NDatePicker),
+const DatePicker = defineAsyncComponent(() =>
+  import('#/components/DatePicker').then((res) => res.DatePicker),
 );
 const NDivider = defineAsyncComponent(() =>
   import('naive-ui/es/divider').then((res) => res.NDivider),
@@ -210,7 +210,7 @@ async function initComponentAdapter() {
         { default: defaultSlot },
       );
     },
-    DatePicker: NDatePicker,
+    DatePicker,
     // 自定义默认按钮
     DefaultButton: (props, { attrs, slots }) => {
       return h(NButton, { ...props, attrs, type: 'default' }, slots);

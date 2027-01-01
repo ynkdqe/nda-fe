@@ -12,7 +12,6 @@ import { IconifyIcon } from '@vben/icons';
 import {
   NAlert,
   NButton,
-  NDatePicker,
   NForm,
   NFormItem,
   NInput,
@@ -23,6 +22,7 @@ import {
 } from 'naive-ui';
 
 import { getEmployeeRequestQuotaApi } from '#/api';
+import { DatePicker } from '#/components/DatePicker';
 import {
   DayPart,
   dayPartLabels,
@@ -42,12 +42,12 @@ interface PeriodFormItem {
   toTime: null | number;
 }
 
-/** Số giờ một ngày công chuẩn, khớp LeaveDurationHelper.StandardWorkHoursPerDay ở backend. */
-const STANDARD_WORK_HOURS = 8;
-
 const emit = defineEmits<{
   submit: [EmployeeRequestApi.CreateInput | EmployeeRequestApi.UpdateInput];
 }>();
+
+/** Số giờ một ngày công chuẩn, khớp LeaveDurationHelper.StandardWorkHoursPerDay ở backend. */
+const STANDARD_WORK_HOURS = 8;
 
 const formRef = ref<FormInst | null>(null);
 const policies = ref<EmployeeRequestPolicyApi.Item[]>([]);
@@ -338,14 +338,14 @@ watch(durationInput, (value) => {
 
   for (const period of model.periods) {
     switch (value) {
-      case EmployeeRequestDuration.DateTimeRange: {
-        period.dayPart = DayPart.Custom;
-        break;
-      }
       case EmployeeRequestDuration.DateRangeWithPart: {
         if (period.dayPart === DayPart.Custom) {
           period.dayPart = DayPart.FullDay;
         }
+        break;
+      }
+      case EmployeeRequestDuration.DateTimeRange: {
+        period.dayPart = DayPart.Custom;
         break;
       }
       default: {
@@ -653,10 +653,9 @@ const title = computed(() => (model.id ? 'Sửa đơn' : 'Tạo đơn mới'));
               :label="isSingleDate ? 'Ngày' : 'Từ ngày'"
               :show-feedback="false"
             >
-              <NDatePicker
+              <DatePicker
                 class="w-full"
                 clearable
-                format="dd/MM/yyyy"
                 type="date"
                 :value="period.fromDate"
                 @update:value="(v) => onFromDateChange(period, v)"
@@ -667,11 +666,10 @@ const title = computed(() => (model.id ? 'Sửa đơn' : 'Tạo đơn mới'));
               label="Đến ngày"
               :show-feedback="false"
             >
-              <NDatePicker
+              <DatePicker
                 v-model:value="period.toDate"
                 class="w-full"
                 clearable
-                format="dd/MM/yyyy"
                 type="date"
               />
             </NFormItem>

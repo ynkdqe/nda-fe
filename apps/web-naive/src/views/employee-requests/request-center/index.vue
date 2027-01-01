@@ -167,7 +167,6 @@ const formOptions: VbenFormProps = {
       label: 'Ngày tạo',
       componentProps: {
         clearable: true,
-        format: 'dd/MM/yyyy',
         type: 'daterange',
         valueFormat: 'yyyy-MM-dd',
       },
@@ -264,8 +263,17 @@ const gridOptions: VxeGridProps<EmployeeRequestApi.Item> = {
             ? { type: String(values.type) }
             : {}),
           ...(status === undefined ? {} : { status }),
-          ...(startDate ? { startDate } : {}),
-          ...(endDate ? { endDate } : {}),
+          // Backend so sánh với thời điểm tạo (UTC) nên gửi trọn ngày theo giờ local.
+          ...(startDate
+            ? { startDate: new Date(startDate).toISOString() }
+            : {}),
+          ...(endDate
+            ? {
+                endDate: new Date(
+                  new Date(endDate).setHours(23, 59, 59, 999),
+                ).toISOString(),
+              }
+            : {}),
           ...(values?.keyword ? { keyword: values.keyword } : {}),
         };
 

@@ -818,10 +818,6 @@
     "confirmPasswordPlaceholder": "请再次输入新密码",
     "passwordMismatch": "两次输入的密码不一致",
     "passwordChangeSuccess": "密码修改成功",
-    "accountPassword": "账户密码",
-    "passwordStrengthStrong": "当前密码强度：强",
-    "securityPhone": "密保手机",
-    "boundPhone": "已绑定手机：{phone}",
     "securityQuestion": "密保问题",
     "securityQuestionNotSet": "未设置密保问题，密保问题可有效保护账户安全",
     "backupEmail": "备用邮箱",
@@ -854,6 +850,7 @@
     "phoneNumber": "手机号",
     "email": "邮箱",
     "birthday": "生日",
+    "birthdayInvalid": "生日必须在1900年至今天之间",
     "address": "地址",
     "avatar": "头像",
     "avatarUpload": {

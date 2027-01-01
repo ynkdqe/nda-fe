@@ -164,7 +164,6 @@ const [Form, formApi] = useVbenForm({
       component: 'DatePicker',
       componentProps: {
         clearable: true,
-        format: 'dd-MM-yyyy',
         placeholder: 'Từ ngày',
         style: { width: '100%' },
         type: 'date',
@@ -178,7 +177,6 @@ const [Form, formApi] = useVbenForm({
       component: 'DatePicker',
       componentProps: {
         clearable: true,
-        format: 'dd-MM-yyyy',
         placeholder: 'Đến ngày',
         style: { width: '100%' },
         type: 'date',

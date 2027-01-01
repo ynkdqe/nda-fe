@@ -18,16 +18,10 @@ import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
 import { formatDate } from '@vben/utils';
 
-import {
-  NButton,
-  NDatePicker,
-  NForm,
-  NFormItem,
-  NSelect,
-  NSpace,
-} from 'naive-ui';
+import { NButton, NForm, NFormItem, NSelect, NSpace } from 'naive-ui';
 
 import { message } from '#/adapter/naive';
+import { DatePicker } from '#/components/DatePicker';
 import { $t } from '#/locales';
 import {
   calculateContractSalaryState,
@@ -669,10 +663,9 @@ void loadContractTypes();
         </NFormItem>
 
         <NFormItem label="Hiệu lực">
-          <NDatePicker
+          <DatePicker
             v-model:value="form.effectiveDate"
             clearable
-            format="dd-MM-yyyy"
             placeholder="DD-MM-YYYY"
             style="width: 100%"
             type="date"
@@ -680,10 +673,9 @@ void loadContractTypes();
         </NFormItem>
 
         <NFormItem label="Hết hạn">
-          <NDatePicker
+          <DatePicker
             v-model:value="form.expiryDate"
             clearable
-            format="dd-MM-yyyy"
             placeholder="DD-MM-YYYY"
             style="width: 100%"
             type="date"

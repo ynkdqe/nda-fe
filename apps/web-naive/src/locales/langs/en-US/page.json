@@ -818,10 +818,6 @@
     "confirmPasswordPlaceholder": "Please enter new password again",
     "passwordMismatch": "The two passwords do not match",
     "passwordChangeSuccess": "Password changed successfully",
-    "accountPassword": "Account Password",
-    "passwordStrengthStrong": "Password strength: Strong",
-    "securityPhone": "Security Phone",
-    "boundPhone": "Bound phone: {phone}",
     "securityQuestion": "Security Question",
     "securityQuestionNotSet": "Security question not set, it can effectively protect account security",
     "backupEmail": "Backup Email",
@@ -854,6 +850,7 @@
     "phoneNumber": "Phone Number",
     "email": "Email",
     "birthday": "Birthday",
+    "birthdayInvalid": "Birthday must be between 1900 and today",
     "address": "Address",
     "avatar": "Avatar",
     "avatarUpload": {

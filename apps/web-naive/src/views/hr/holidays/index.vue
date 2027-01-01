@@ -21,6 +21,7 @@ import {
   getHolidayListApi,
   getHolidayTypeOptionsApi,
 } from '#/api';
+import { toDateOnlyString } from '#/utils/date';
 
 import HolidayForm from './HolidayForm.vue';
 
@@ -107,8 +108,8 @@ function getHolidayTypeLabel(type?: null | number | string) {
 function normalizeFormValues(formValues?: Record<string, any>) {
   const keyword = formValues?.keyword?.trim?.();
   const rangeDate = formValues?.rangeDate;
-  const startDate = Array.isArray(rangeDate) ? rangeDate[0] : undefined;
-  const endDate = Array.isArray(rangeDate) ? rangeDate[1] : undefined;
+  const startDate = toDateOnlyString(rangeDate?.[0]);
+  const endDate = toDateOnlyString(rangeDate?.[1]);
 
   return {
     ...(keyword ? { keyword } : {}),
@@ -132,7 +133,6 @@ const formOptions: VbenFormProps = {
       component: 'DatePicker',
       componentProps: {
         clearable: true,
-        format: 'dd-MM-yyyy',
         type: 'daterange',
         valueFormat: 'yyyy-MM-dd',
       },

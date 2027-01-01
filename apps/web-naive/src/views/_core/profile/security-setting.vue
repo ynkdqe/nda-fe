@@ -26,18 +26,6 @@ const twoFactorEnabled = computed(
 const formSchema = computed(() => {
   return [
     {
-      value: true,
-      fieldName: 'accountPassword',
-      label: $t('page.profile.accountPassword'),
-      description: $t('page.profile.passwordStrengthStrong'),
-    },
-    {
-      value: true,
-      fieldName: 'securityPhone',
-      label: $t('page.profile.securityPhone'),
-      description: $t('page.profile.boundPhone', { phone: '138****8293' }),
-    },
-    {
       value: twoFactorEnabled.value,
       fieldName: MFA_FIELD,
       label: $t('page.profile.mfaDevice'),

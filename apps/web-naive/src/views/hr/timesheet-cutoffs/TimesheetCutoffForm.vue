@@ -9,7 +9,6 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import {
   NButton,
-  NDatePicker,
   NForm,
   NFormItem,
   NInput,
@@ -17,6 +16,7 @@ import {
   NSpace,
 } from 'naive-ui';
 
+import { DatePicker } from '#/components/DatePicker';
 import { toDateOnlyString, toTimestamp } from '#/utils/date';
 
 const emit = defineEmits<{
@@ -139,11 +139,10 @@ const title = computed(() =>
       </div>
 
       <NFormItem label="Ngày chốt" path="cutoffDate" required>
-        <NDatePicker
+        <DatePicker
           v-model:value="model.cutoffDate"
           class="w-full"
           clearable
-          format="dd/MM/yyyy"
           type="date"
         />
       </NFormItem>
