@@ -16,6 +16,7 @@ const userStore = useUserStore();
 
 const tabsValue = ref<string>('basic');
 const pendingAvatar = ref<string>();
+const profileBaseRef = ref<InstanceType<typeof ProfileBase>>();
 
 function onAvatarUploaded(url: string) {
   pendingAvatar.value = url;
@@ -57,11 +58,15 @@ const tabs = ref([
     <template #content>
       <div v-show="tabsValue === 'basic'">
         <ProfileBase
+          ref="profileBaseRef"
           :pending-avatar="pendingAvatar"
           @saved="pendingAvatar = undefined"
         />
       </div>
-      <ProfileSecuritySetting v-if="tabsValue === 'security'" />
+      <ProfileSecuritySetting
+        v-if="tabsValue === 'security'"
+        @profile-changed="profileBaseRef?.updateConcurrencyStamp($event)"
+      />
       <ProfilePasswordSetting v-if="tabsValue === 'password'" />
       <ProfileNotificationSetting v-if="tabsValue === 'notice'" />
     </template>

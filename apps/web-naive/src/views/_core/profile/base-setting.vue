@@ -93,6 +93,13 @@ function fillForm(data: any) {
   profileReady.value = true;
 }
 
+/** Bật/tắt 2FA làm đổi concurrencyStamp; cập nhật nó mà giữ nguyên dữ liệu đang nhập. */
+function updateConcurrencyStamp(concurrencyStamp: string) {
+  profileSnapshot = { ...profileSnapshot, concurrencyStamp };
+}
+
+defineExpose({ updateConcurrencyStamp });
+
 onMounted(async () => {
   await nextTick();
   try {

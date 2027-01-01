@@ -1,5 +1,7 @@
 import type { Recordable } from '@vben/types';
 
+import type { TwoFactorApi } from '#/models/account';
+
 import { requestClient } from '#/api/request';
 
 function getCookieValue(name: string) {
@@ -48,6 +50,7 @@ export namespace AccountApi {
     roles?: string[];
     tenant?: null | Tenant;
     tenantId?: null | string;
+    twoFactorEnabled: boolean;
     userName: string;
   }
 }
@@ -71,6 +74,28 @@ export async function updateUserInfoApi(data: any) {
   });
 }
 
+
+/**
+ * Lấy khóa xác thực để liên kết ứng dụng Authenticator.
+ * Backend tự tạo khóa nếu tài khoản chưa có, không đổi khóa đang dùng.
+ */
+export async function getAuthenticationCodeApi() {
+  return requestClient.get<TwoFactorApi.AuthenticationCodeResult>(
+    '/api/account/profile/get-authentication-code',
+    { responseReturn: 'body' },
+  );
+}
+
+/**
+ * Bật hoặc tắt 2FA. Cả hai chiều đều cần mã từ ứng dụng Authenticator.
+ */
+export async function updateTwoFactorApi(data: TwoFactorApi.UpdateInput) {
+  return requestClient.post<TwoFactorApi.MutationResult>(
+    '/api/account/profile/mfa',
+    data,
+    { responseReturn: 'body' },
+  );
+}
 
 /**
  * Đổi mật khẩu tài khoản hiện tại
