@@ -21,7 +21,7 @@ Chạy `bash scripts/deploy/test-gitops.sh ../nda-infra` để kiểm tra Git c�
 
 ## Vận hành
 
-Pipeline ghi nhận SHA hạ tầng trước khi build, push image ARM64, kiểm tra SSO và cập nhật duy nhất `image.tag` trong `charts/nda-fe/values-prod.yaml`. Nếu SHA thay đổi, kiểm tra commit mới trước khi build lại. Không force push.
+Pipeline ghi nhận tree hash của `charts/nda-fe` trên nda-infra trước khi build, push image ARM64, kiểm tra SSO và cập nhật duy nhất `image.tag` trong `charts/nda-fe/values-prod.yaml`. Commit chỉ thay đổi ứng dụng khác, như deploy BE, không chặn phát hành. Nếu bên khác push trước, script clone và kiểm tra lại từ đầu, tối đa 3 lần. Nếu `charts/nda-fe` thay đổi trong lúc build, kiểm tra commit mới trước khi build lại. Không force push.
 
 Push tag mới lên main của nda-infra có thể kích hoạt deploy production ngay. Sau khi Jenkins thành công, kiểm tra revision, trạng thái Synced và Healthy của `nda-fe-prod` trong Argo CD và mở https://admin.gggnda.tech/.
 

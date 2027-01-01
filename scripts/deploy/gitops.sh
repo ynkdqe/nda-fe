@@ -2,6 +2,7 @@
 set -euo pipefail
 infra=https://github.com/ynkdqe/nda-infra.git
 image=ghcr.io/ynkdqe/nda-fe-web-naive
+chart=charts/nda-fe
 sha=$(git rev-parse HEAD)
 fail() { echo "$*" >&2; exit 1; }
 
@@ -26,14 +27,21 @@ EOF
   export LC_ALL=C
 }
 
+checkout_infra() {
+  rm -rf -- "$tmp/infra"
+  git -c credential.helper= clone -q --single-branch --branch main "$infra" "$tmp/infra"
+}
+
 case "${1:-}" in
   tag)
     [[ $2 == main && $3 =~ ^[1-9][0-9]*$ ]] || fail "Expected main and a numeric build number"
     echo "prod-$3-${sha:0:8}"
     ;;
-  head)
+  base)
+    # Other applications also release through nda-infra. Track only our chart.
     infra_auth
-    git -c credential.helper= ls-remote --exit-code "$infra" refs/heads/main | cut -f1
+    checkout_infra
+    git -C "$tmp/infra" rev-parse "HEAD:$chart"
     ;;
   build)
     check_tag "$2"
@@ -64,30 +72,34 @@ case "${1:-}" in
     ;;
   publish)
     check_tag "$2"
-    [[ $3 =~ ^[0-9a-f]{40}$ ]] || fail "Missing infra revision"
+    [[ $3 =~ ^[0-9a-f]{40}$ ]] || fail "Missing infra chart hash"
     infra_auth
-    git -c credential.helper= clone -q --single-branch --branch main "$infra" "$tmp/infra"
-    cd "$tmp/infra"
-    [[ $(git rev-parse HEAD) == "$3" ]] || fail "Infra changed during build"
-    values=charts/nda-fe/values-prod.yaml
-    # Fail closed if the chart no longer uses the expected release format.
-    [[ $(grep -cx 'image:' "$values") == 1 ]] || fail "Expected one image block"
-    awk -v tag="$2" '
-      /^[^[:space:]#]/ { image = ($0 == "image:") }
-      image && /^  tag:/ {
-        if ($0 !~ /^  tag: "prod-[0-9]+-[0-9a-f]+"$/) exit 1
-        $0 = "  tag: \"" tag "\""
-        count++
-      }
-      {print}
-      END {if (count != 1) exit 1}
-    ' "$values" > "$tmp/values" || fail "Unexpected image.tag format"
-    cat "$tmp/values" > "$values"
-    if git diff --quiet -- "$values"; then echo "Tag already current"; exit 0; fi
-    git diff --check -- "$values"
-    git -c user.name=nda-fe-ci -c user.email=nda-fe-ci@users.noreply.github.com \
-      commit -m "deploy(nda-fe): $2" -m "Source: $sha" -- "$values"
-    git -c credential.helper= push origin HEAD:refs/heads/main
+    values=$chart/values-prod.yaml
+    # Another release may push between clone and push. Recheck from scratch, never force.
+    for attempt in 1 2 3; do
+      checkout_infra
+      [[ $(git -C "$tmp/infra" rev-parse "HEAD:$chart") == "$3" ]] || fail "The $chart chart changed during build"
+      # Fail closed if the chart no longer uses the expected release format.
+      [[ $(grep -cx 'image:' "$tmp/infra/$values") == 1 ]] || fail "Expected one image block"
+      awk -v tag="$2" '
+        /^[^[:space:]#]/ { image = ($0 == "image:") }
+        image && /^  tag:/ {
+          if ($0 !~ /^  tag: "prod-[0-9]+-[0-9a-f]+"$/) exit 1
+          $0 = "  tag: \"" tag "\""
+          count++
+        }
+        {print}
+        END {if (count != 1) exit 1}
+      ' "$tmp/infra/$values" > "$tmp/values" || fail "Unexpected image.tag format"
+      cat "$tmp/values" > "$tmp/infra/$values"
+      if git -C "$tmp/infra" diff --quiet -- "$values"; then echo "Tag already current"; exit 0; fi
+      git -C "$tmp/infra" diff --check -- "$values"
+      git -C "$tmp/infra" -c user.name=nda-fe-ci -c user.email=nda-fe-ci@users.noreply.github.com \
+        commit -m "deploy(nda-fe): $2" -m "Source: $sha" -- "$values"
+      if git -C "$tmp/infra" -c credential.helper= push origin HEAD:refs/heads/main; then exit 0; fi
+      echo "Push attempt $attempt failed" >&2
+    done
+    fail "Unable to push to nda-infra/main"
     ;;
-  *) fail "Expected tag, head, build, sso or publish" ;;
+  *) fail "Expected tag, base, build, sso or publish" ;;
 esac

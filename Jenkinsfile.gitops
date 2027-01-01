@@ -25,7 +25,7 @@ pipeline {
             returnStdout: true
           ).trim()
           withCredentials([string(credentialsId: 'nda-infra-contents-write', variable: 'INFRA_TOKEN')]) {
-            env.INFRA_BASE = sh(script: 'bash scripts/deploy/gitops.sh head', returnStdout: true).trim()
+            env.INFRA_BASE = sh(script: 'bash scripts/deploy/gitops.sh base', returnStdout: true).trim()
           }
         }
       }
