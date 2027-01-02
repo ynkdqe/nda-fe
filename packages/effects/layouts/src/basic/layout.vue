@@ -36,14 +36,6 @@ import { LayoutTabbar } from './tabbar';
 
 defineOptions({ name: 'BasicLayout' });
 
-const props = defineProps<{
-  logoSizes?: {
-    collapsed: number;
-    expanded: number;
-    mobile: number;
-  };
-}>();
-
 const emit = defineEmits<{ clearPreferencesAndLogout: []; clickLogo: [] }>();
 
 const {
@@ -107,14 +99,6 @@ const logoCollapsed = computed(() => {
   return (
     sidebarCollapsed.value || isSideMixedNav.value || isHeaderMixedNav.value
   );
-});
-
-const logoSize = computed(() => {
-  const sizes = props.logoSizes;
-  if (isMobile.value) {
-    return sizes?.mobile;
-  }
-  return logoCollapsed.value ? sizes?.collapsed : sizes?.expanded;
 });
 
 const showHeaderNav = computed(() => {
@@ -295,7 +279,6 @@ const headerSlots = computed(() => {
         :fit="preferences.logo.fit"
         :class="logoClass"
         :collapsed="logoCollapsed"
-        :logo-size="logoSize"
         :src="preferences.logo.source"
         :src-dark="preferences.logo.sourceDark"
         :text="preferences.app.name"
